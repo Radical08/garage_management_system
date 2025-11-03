@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Invoices - THE CAR BUDDIES{% endblock %}
+{% block header %}Invoices Management{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="fas fa-receipt me-2"></i>All Invoices</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Vehicle</th>
+                        <th>Owner</th>
+                        <th>Total Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                    <tr>
+                        <td>
+                            <strong>{{ invoice.invoice_number }}</strong>
+                        </td>
+                        <td>
+                            {{ invoice.make }} {{ invoice.model }}
+                            <br><small class="text-muted">{{ invoice.registration_number }}</small>
+                        </td>
+                        <td>{{ invoice.owner_name }}</td>
+                        <td>
+                            <strong class="text-currency">{{ format_currency(invoice.final_amount) }}</strong>
+                        </td>
+                        <td>
+                            <span class="text-currency">{{ format_currency(invoice.paid_amount) }}</span>
+                        </td>
+                        <td>
+                            {% set balance = invoice.final_amount - invoice.paid_amount %}
+                            {% if balance > 0 %}
+                            <span class="text-danger fw-bold">{{ format_currency(balance) }}</span>
+                            {% else %}
+                            <span class="text-success">{{ format_currency(0) }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set balance = invoice.final_amount - invoice.paid_amount %}
+                            {% if balance == 0 %}
+                            <span class="badge bg-success">Paid</span>
+                            {% elif balance == invoice.final_amount %}
+                            <span class="badge bg-danger">Unpaid</span>
+                            {% else %}
+                            <span class="badge bg-warning">Partial</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ invoice.created_at[:10] }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('invoice_detail', invoice_id=invoice.id) }}" 
+                                   class="btn btn-outline-primary" title="View Invoice">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% set balance = invoice.final_amount - invoice.paid_amount %}
+                                {% if balance > 0 %}
+                                <a href="{{ url_for('record_payment', invoice_id=invoice.id) }}" 
+                                   class="btn btn-outline-success" title="Record Payment">
+                                    <i class="fas fa-credit-card"></i>
+                                </a>
+                                {% endif %}
+                                <button class="btn btn-outline-info print-btn" title="Print Invoice">
+                                    <i class="fas fa-print"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            <i class="fas fa-receipt fa-2x mb-2"></i><br>
+                            No invoices found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

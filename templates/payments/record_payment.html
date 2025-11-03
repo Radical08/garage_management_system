@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Record Payment - THE CAR BUDDIES{% endblock %}
+{% block header %}Record Payment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-credit-card me-2"></i>
+                    Record Payment for Invoice: {{ invoice.invoice_number }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Invoice Details</h6>
+                        <p class="mb-1">
+                            <strong>Customer:</strong> {{ invoice.owner_name }}<br>
+                            <strong>Vehicle:</strong> {{ invoice.make }} {{ invoice.model }}<br>
+                            <strong>Registration:</strong> {{ invoice.registration_number }}<br>
+                            <strong>Invoice Total:</strong> {{ format_currency(invoice.final_amount) }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Payment Summary</h6>
+                        <p class="mb-1">
+                            <strong>Amount Paid:</strong> {{ format_currency(paid_amount) }}<br>
+                            <strong>Balance Due:</strong> 
+                            <span class="fw-bold text-danger">
+                                {{ format_currency(invoice.final_amount - paid_amount) }}
+                            </span><br>
+                            <strong>Status:</strong> 
+                            <span class="badge 
+                                {% if paid_amount >= invoice.final_amount %}bg-success
+                                {% elif paid_amount > 0 %}bg-warning
+                                {% else %}bg-danger{% endif %}">
+                                {% if paid_amount >= invoice.final_amount %}Paid
+                                {% elif paid_amount > 0 %}Partial
+                                {% else %}Unpaid{% endif %}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="amount" class="form-label">Payment Amount (R) *</label>
+                            <input type="number" class="form-control" id="amount" name="amount" 
+                                   required step="0.01" min="0.01" max="{{ invoice.final_amount - paid_amount }}"
+                                   placeholder="Enter payment amount">
+                            <div class="form-text">
+                                Maximum allowed: {{ format_currency(invoice.final_amount - paid_amount) }}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="payment_method" class="form-label">Payment Method *</label>
+                            <select class="form-control" id="payment_method" name="payment_method" required>
+                                <option value="">Select method...</option>
+                                <option value="cash">Cash</option>
+                                <option value="ecocash">EcoCash</option>
+                                <option value="transfer">Bank Transfer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reference" class="form-label">Payment Reference</label>
+                        <input type="text" class="form-control" id="reference" name="reference" 
+                               placeholder="e.g., EcoCash reference, receipt number, etc.">
+                        <div class="form-text">
+                            For EcoCash: enter transaction ID. For bank transfer: enter reference number.
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> This payment will be recorded immediately and cannot be undone. 
+                        Please verify all information before submitting.
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('invoice_detail', invoice_id=invoice.id) }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check me-1"></i> Record Payment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

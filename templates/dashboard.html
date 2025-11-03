@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - THE CAR BUDDIES{% endblock %}
+{% block header %}Dashboard{% endblock %}
+
+{% block actions %}
+<div class="btn-group">
+    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+        <i class="fas fa-cog me-1"></i> Quick Actions
+    </button>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="{{ url_for('add_vehicle') }}"><i class="fas fa-car me-2"></i>New Vehicle Intake</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('create_quote') }}"><i class="fas fa-file-invoice me-2"></i>Create Quote</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{{ url_for('search') }}"><i class="fas fa-search me-2"></i>Search</a></li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Statistics Cards -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card fade-in">
+            <div class="stat-number text-primary">{{ vehicles_in_shop }}</div>
+            <div class="stat-label">Vehicles in Shop</div>
+            <i class="fas fa-car fa-2x text-primary mt-3 opacity-25"></i>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+            <div class="stat-number text-warning">{{ pending_quotes }}</div>
+            <div class="stat-label">Pending Quotes</div>
+            <i class="fas fa-file-invoice fa-2x text-warning mt-3 opacity-25"></i>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+            <div class="stat-number text-danger">{{ unpaid_invoices }}</div>
+            <div class="stat-label">Unpaid Invoices</div>
+            <i class="fas fa-exclamation-triangle fa-2x text-danger mt-3 opacity-25"></i>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card fade-in" style="animation-delay: 0.3s;">
+            <div class="stat-number text-success">{{ format_currency(monthly_revenue) }}</div>
+            <div class="stat-label">Monthly Revenue</div>
+            <i class="fas fa-chart-line fa-2x text-success mt-3 opacity-25"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Activities -->
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-history me-2"></i>Recent Activities</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Owner</th>
+                                <th>Entry Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activities %}
+                            <tr>
+                                <td>
+                                    <strong>{{ activity.make }} {{ activity.model }}</strong>
+                                    <br><small class="text-muted">{{ activity.registration_number }}</small>
+                                </td>
+                                <td>{{ activity.owner_name }}</td>
+                                <td>{{ activity.entry_date }}</td>
+                                <td>
+                                    <span class="badge {% if activity.status == 'in_shop' %}bg-warning{% else %}bg-success{% endif %}">
+                                        {{ activity.status|replace('_', ' ')|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                    No recent activities
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="card fade-in" style="animation-delay: 0.2s;">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('add_vehicle') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-car me-2"></i>New Vehicle Intake
+                    </a>
+                    <a href="{{ url_for('create_quote') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-file-invoice me-2"></i>Create Quote
+                    </a>
+                    <a href="{{ url_for('search') }}" class="btn btn-info btn-lg">
+                        <i class="fas fa-search me-2"></i>Quick Search
+                    </a>
+                    <form method="POST" action="{{ url_for('test_email') }}" class="d-grid">
+                        <button type="submit" class="btn btn-outline-warning btn-lg">
+                            <i class="fas fa-envelope me-2"></i>Test Email
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Health -->
+        <div class="card fade-in mt-4" style="animation-delay: 0.3s;">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-heartbeat me-2"></i>System Health</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Database:</span>
+                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Connected</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Email Service:</span>
+                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Ready</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>PDF Generation:</span>
+                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Ready</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ owner.name }} - THE CAR BUDDIES{% endblock %}
+{% block header %}Owner: {{ owner.name }}{% endblock %}
+
+{% block actions %}
+<div class="btn-group">
+    <a href="{{ url_for('add_vehicle') }}?owner_id={{ owner.id }}" class="btn btn-primary">
+        <i class="fas fa-car me-1"></i> Add Vehicle
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Owner Details</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{ owner.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{ owner.phone }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ owner.email or 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address:</th>
+                        <td>{{ owner.address or 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Joined:</th>
+                        <td>{{ owner.created_at[:10] }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-car me-2"></i>Vehicles ({{ vehicles|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if vehicles %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Make & Model</th>
+                                <th>Registration</th>
+                                <th>Year</th>
+                                <th>Color</th>
+                                <th>VIN</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vehicle in vehicles %}
+                            <tr>
+                                <td>
+                                    <strong>{{ vehicle.make }} {{ vehicle.model }}</strong>
+                                </td>
+                                <td>{{ vehicle.registration_number }}</td>
+                                <td>{{ vehicle.year or 'N/A' }}</td>
+                                <td>{{ vehicle.color or 'N/A' }}</td>
+                                <td><code>{{ vehicle.vin or 'N/A' }}</code></td>
+                                <td>
+                                    <a href="{{ url_for('vehicle_detail', vehicle_id=vehicle.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-car fa-2x mb-2"></i><br>
+                    No vehicles registered for this owner
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

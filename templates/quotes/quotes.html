@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Quotes - THE CAR BUDDIES{% endblock %}
+{% block header %}Quotations Management{% endblock %}
+
+{% block actions %}
+<a href="{{ url_for('create_quote') }}" class="btn btn-primary">
+    <i class="fas fa-file-invoice me-1"></i> Create Quote
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>All Quotes</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Quote #</th>
+                        <th>Vehicle</th>
+                        <th>Owner</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quote in quotes %}
+                    <tr>
+                        <td>
+                            <strong>{{ quote.quote_number }}</strong>
+                        </td>
+                        <td>
+                            {{ quote.make }} {{ quote.model }}
+                            <br><small class="text-muted">{{ quote.registration_number }}</small>
+                        </td>
+                        <td>{{ quote.owner_name }}</td>
+                        <td>
+                            <strong class="text-currency">R{{ quote.total_amount|float|round(2) }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if quote.status == 'draft' %}bg-secondary
+                                {% elif quote.status == 'sent' %}bg-info
+                                {% elif quote.status == 'accepted' %}bg-success
+                                {% elif quote.status == 'rejected' %}bg-danger
+                                {% else %}bg-warning{% endif %}">
+                                {{ quote.status|title }}
+                            </span>
+                        </td>
+                        <td>{{ quote.created_at[:10] }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('quote_detail', quote_id=quote.id) }}" 
+                                   class="btn btn-outline-primary" title="View Quote">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if quote.status == 'draft' %}
+                                <a href="{{ url_for('send_quote', quote_id=quote.id) }}" 
+                                   class="btn btn-outline-success" title="Send Quote">
+                                    <i class="fas fa-paper-plane"></i>
+                                </a>
+                                {% endif %}
+                                {% if quote.status in ['accepted', 'sent'] %}
+                                <a href="{{ url_for('create_invoice', quote_id=quote.id) }}" 
+                                   class="btn btn-outline-warning" title="Create Invoice">
+                                    <i class="fas fa-receipt"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="fas fa-file-invoice fa-2x mb-2"></i><br>
+                            No quotes found. <a href="{{ url_for('create_quote') }}">Create your first quote</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

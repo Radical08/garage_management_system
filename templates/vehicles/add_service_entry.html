@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Add Service Entry - THE CAR BUDDIES{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-3">
+    <h1>New Service Entry</h1>
+    <a href="{{ url_for('vehicle_detail', vehicle_id=vehicle.id) }}" class="btn btn-secondary">← Back to Vehicle</a>
+</div>
+
+<div class="card">
+    <form method="POST" needs-validation>
+        <div class="card mb-3">
+            <h3>Vehicle Information</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label><strong>Vehicle:</strong></label>
+                    <p>{{ vehicle.registration }} - {{ vehicle.make }} {{ vehicle.model }}</p>
+                </div>
+                <div class="form-group">
+                    <label><strong>Owner:</strong></label>
+                    <p>{{ vehicle.owner_name }} ({{ vehicle.owner_phone }})</p>
+                </div>
+            </div>
+        </div>
+
+        <h3>Service Details</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date_in">Date In *</label>
+                <input type="date" id="date_in" name="date_in" class="form-control" value="{{ date.today().isoformat() }}" required>
+            </div>
+            <div class="form-group">
+                <label for="mileage_in">Mileage In (km)</label>
+                <input type="number" id="mileage_in" name="mileage_in" class="form-control" min="0">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Initial Notes/Observations</label>
+            <textarea id="notes" name="notes" class="form-control" rows="4" placeholder="Enter any initial observations or customer complaints..."></textarea>
+        </div>
+
+        <div class="form-group" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary btn-lg">Create Service Entry</button>
+            <a href="{{ url_for('vehicle_detail', vehicle_id=vehicle.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

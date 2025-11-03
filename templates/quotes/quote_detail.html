@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Quote {{ quote.quote_number }} - THE CAR BUDDIES{% endblock %}
+{% block header %}Quote: {{ quote.quote_number }}{% endblock %}
+
+{% block actions %}
+<div class="btn-group">
+    {% if quote.status == 'draft' %}
+    <form method="POST" action="{{ url_for('send_quote', quote_id=quote.id) }}" class="d-inline">
+        <button type="submit" class="btn btn-success">
+            <i class="fas fa-paper-plane me-1"></i> Send Quote
+        </button>
+    </form>
+    {% endif %}
+    
+    <a href="{{ url_for('create_invoice', quote_id=quote.id) }}" class="btn btn-warning">
+        <i class="fas fa-receipt me-1"></i> Create Invoice
+    </a>
+    
+    <button type="button" class="btn btn-outline-primary print-btn">
+        <i class="fas fa-print me-1"></i> Print
+    </button>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-invoice me-2"></i>
+                    Quote Details - {{ quote.quote_number }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Garage Information</h6>
+                        <p class="mb-1">
+                            <strong>THE CAR BUDDIES</strong><br>
+                            {{ config.GARAGE_ADDRESS }}<br>
+                            Tel: {{ config.GARAGE_PHONE1 }} / {{ config.GARAGE_PHONE2 }}<br>
+                            Email: {{ config.GARAGE_EMAIL }}
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <h6>Customer Information</h6>
+                        <p class="mb-1">
+                            <strong>{{ quote.owner_name }}</strong><br>
+                            Vehicle: {{ quote.make }} {{ quote.model }}<br>
+                            Registration: {{ quote.registration_number }}<br>
+                            Mileage: {{ quote.mileage_in }} km<br>
+                            {% if quote.owner_email %}Email: {{ quote.owner_email }}{% endif %}<br>
+                            {% if quote.owner_phone %}Phone: {{ quote.owner_phone }}{% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Description</th>
+                                <th width="100">Quantity</th>
+                                <th width="150">Unit Price (R)</th>
+                                <th width="150">Total (R)</th>
+                                <th width="120">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.description }}</td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-end">R{{ item.unit_price }}</td>
+                                <td class="text-end">R{{ (item.quantity * item.unit_price)|round(2) }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if item.status == 'pending' %}bg-warning
+                                        {% elif item.status == 'completed' %}bg-success
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ item.status|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-active">
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                                <td class="text-end"><strong>R{{ quote.total_amount|float|round(2) }}</strong></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>VAT (15%):</strong></td>
+                                <td class="text-end"><strong>R{{ (quote.total_amount * 0.15)|float|round(2) }}</strong></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Total Amount:</strong></td>
+                                <td class="text-end"><strong class="fs-5">R{{ (quote.total_amount * 1.15)|float|round(2) }}</strong></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Quote Status</h6>
+                                <p>
+                                    <span class="badge 
+                                        {% if quote.status == 'draft' %}bg-secondary
+                                        {% elif quote.status == 'sent' %}bg-info
+                                        {% elif quote.status == 'accepted' %}bg-success
+                                        {% elif quote.status == 'rejected' %}bg-danger
+                                        {% else %}bg-warning{% endif %} fs-6">
+                                        {{ quote.status|upper }}
+                                    </span>
+                                </p>
+                                <p class="mb-0 small text-muted">
+                                    Created: {{ quote.created_at[:19] }}<br>
+                                    {% if quote.status != 'draft' %}
+                                    Last Updated: {{ quote.created_at[:19] }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Terms & Conditions</h6>
+                                <p class="small mb-0">
+                                    • Quote valid for 30 days<br>
+                                    • Prices subject to change without notice<br>
+                                    • Additional charges may apply for unforeseen repairs<br>
+                                    • Payment due upon completion of work<br>
+                                    • 15% VAT included in all prices
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block unauthenticated_content %}
+<div class="container-fluid">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-6 col-lg-4">
+            <div class="card fade-in">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <div class="splash-logo mx-auto mb-3">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <h3 class="fw-bold">THE CAR BUDDIES</h3>
+                        <p class="text-muted">Sign in to your account</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required 
+                                   placeholder="Enter your username">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required 
+                                   placeholder="Enter your password">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="fas fa-sign-in-alt me-2"></i> Sign In
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Secure garage management system
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Email Button -->
+            <div class="text-center mt-4">
+                <form method="POST" action="{{ url_for('test_email') }}">
+                    <button type="submit" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-envelope me-1"></i> Test Email Connection
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

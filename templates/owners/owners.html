@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Owners - THE CAR BUDDIES{% endblock %}
+{% block header %}Vehicle Owners{% endblock %}
+
+{% block actions %}
+<a href="{{ url_for('add_owner') }}" class="btn btn-primary">
+    <i class="fas fa-user-plus me-1"></i> Add Owner
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="fas fa-users me-2"></i>All Owners</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Vehicles</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for owner in owners %}
+                    <tr>
+                        <td>
+                            <strong>{{ owner.name }}</strong>
+                            {% if owner.address %}
+                            <br><small class="text-muted">{{ owner.address[:50] }}...</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ owner.phone }}</td>
+                        <td>{{ owner.email or 'N/A' }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ owner.vehicle_count }}</span>
+                        </td>
+                        <td>{{ owner.created_at[:10] }}</td>
+                        <td>
+                            <a href="{{ url_for('owner_detail', owner_id=owner.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-users fa-2x mb-2"></i><br>
+                            No owners found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

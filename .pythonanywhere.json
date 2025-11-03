@@ -1,0 +1,7 @@
+{
+    "source_file": "/home/yourusername/garage-management-system/wsgi.py",
+    "reload": [
+        "/home/yourusername/garage-management-system/app.py",
+        "/home/yourusername/garage-management-system/config.py"
+    ]
+}

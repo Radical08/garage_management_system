@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - THE CAR BUDDIES{% endblock %}
+{% block header %}Search Results for "{{ query }}"{% endblock %}
+
+{% block actions %}
+<div class="btn-group">
+    <a href="{{ url_for('reports') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Reports
+    </a>
+    <a href="{{ url_for('add_vehicle') }}" class="btn btn-primary">
+        <i class="fas fa-car me-1"></i> Add Vehicle
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-search me-2"></i>
+            Found {{ results|length }} result(s) for "{{ query }}"
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if results %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Details</th>
+                        <th>Contact Info</th>
+                        <th>Vehicles</th>
+                        <th>Balance</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>
+                            {% if result.type == 'vehicle' %}
+                            <span class="badge bg-primary"><i class="fas fa-car me-1"></i> Vehicle</span>
+                            {% else %}
+                            <span class="badge bg-success"><i class="fas fa-user me-1"></i> Customer</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if result.type == 'vehicle' %}
+                            <strong>{{ result.make }} {{ result.model }}</strong>
+                            <br><small class="text-muted">Registration: {{ result.registration_number }}</small>
+                            <br><small>Owner: {{ result.owner_name }}</small>
+                            {% else %}
+                            <strong>{{ result.owner_name }}</strong>
+                            <br><small class="text-muted">Customer ID: {{ result.id }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if result.type == 'vehicle' %}
+                            <small>
+                                <i class="fas fa-phone me-1"></i>{{ result.owner_phone }}<br>
+                                {% if result.owner_email %}<i class="fas fa-envelope me-1"></i>{{ result.owner_email }}{% endif %}
+                            </small>
+                            {% else %}
+                            <small>
+                                <i class="fas fa-phone me-1"></i>{{ result.phone }}<br>
+                                {% if result.email %}<i class="fas fa-envelope me-1"></i>{{ result.email }}{% endif %}
+                            </small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if result.type == 'vehicle' %}
+                            <span class="badge bg-info">1 Vehicle</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ result.vehicle_count }} Vehicles</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if result.type == 'vehicle' %}
+                            <small class="text-muted">View owner for balance</small>
+                            {% else %}
+                            <strong class="{% if result.total_balance > 0 %}text-danger{% else %}text-success{% endif %}">
+                                R{{ result.total_balance | default(0) | round(2) }}
+                            </strong>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                {% if result.type == 'vehicle' %}
+                                <a href="{{ url_for('vehicle_detail', vehicle_id=result.id) }}" 
+                                   class="btn btn-outline-primary" title="View Vehicle">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('create_quote', vehicle_id=result.id) }}" 
+                                   class="btn btn-outline-success" title="Create Quote">
+                                    <i class="fas fa-file-invoice"></i>
+                                </a>
+                                {% else %}
+                                <a href="{{ url_for('customer_account', customer_id=result.id) }}" 
+                                   class="btn btn-outline-info" title="View Full Account">
+                                    <i class="fas fa-chart-bar"></i>
+                                </a>
+                                <a href="{{ url_for('send_balance_email', customer_id=result.id) }}" 
+                                   class="btn btn-outline-warning" title="Send Balance Email">
+                                    <i class="fas fa-envelope"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+            <i class="fas fa-search fa-2x mb-2"></i><br>
+            No results found for "{{ query }}"<br>
+            <small>Try searching with different keywords</small>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card bg-dark">
+                    <div class="card-body">
+                        <h6>Search Tips:</h6>
+                        <ul class="small mb-0">
+                            <li>Customer names</li>
+                            <li>Phone numbers</li>
+                            <li>Vehicle registration numbers</li>
+                            <li>Vehicle make or model</li>
+                            <li>Email addresses</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card bg-dark">
+                    <div class="card-body">
+                        <h6>Quick Actions:</h6>
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('add_owner') }}" class="btn btn-sm btn-outline-primary">Add New Customer</a>
+                            <a href="{{ url_for('add_vehicle') }}" class="btn btn-sm btn-outline-success">Add New Vehicle</a>
+                            <a href="{{ url_for('create_quote') }}" class="btn btn-sm btn-outline-warning">Create Quote</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Search Bar -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="fas fa-search me-2"></i>Quick Search</h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('search') }}" class="row g-3">
+            <div class="col-md-8">
+                <input type="text" class="form-control" name="q" value="{{ query }}" 
+                       placeholder="Search customers, vehicles, registration numbers, phone numbers...">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search me-1"></i> Search
+                </button>
+            </div>
+        </form>
+        
+        <div class="row mt-3">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white text-center">
+                    <div class="card-body py-3">
+                        <h6>Total Customers</h6>
+                        <h4>{{ stats.total_customers }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white text-center">
+                    <div class="card-body py-3">
+                        <h6>Total Vehicles</h6>
+                        <h4>{{ stats.total_vehicles }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white text-center">
+                    <div class="card-body py-3">
+                        <h6>Active Jobs</h6>
+                        <h4>{{ stats.active_jobs }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-danger text-white text-center">
+                    <div class="card-body py-3">
+                        <h6>Outstanding Balance</h6>
+                        <h4>R{{ stats.total_balance | round(2) }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

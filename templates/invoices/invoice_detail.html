@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice {{ invoice.invoice_number }} - THE CAR BUDDIES{% endblock %}
+{% block header %}Invoice: {{ invoice.invoice_number }}{% endblock %}
+
+{% block actions %}
+<div class="btn-group">
+    {% set balance = invoice.final_amount - paid_amount %}
+    {% if balance > 0 %}
+    <a href="{{ url_for('record_payment', invoice_id=invoice.id) }}" class="btn btn-success">
+        <i class="fas fa-credit-card me-1"></i> Record Payment
+    </a>
+    {% endif %}
+    
+    <button type="button" class="btn btn-outline-primary print-btn">
+        <i class="fas fa-print me-1"></i> Print
+    </button>
+    
+    <form method="POST" action="{{ url_for('send_invoice', invoice_id=invoice.id) }}" class="d-inline">
+        <button type="submit" class="btn btn-outline-info">
+            <i class="fas fa-paper-plane me-1"></i> Email Invoice
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-receipt me-2"></i>
+                    Invoice Details - {{ invoice.invoice_number }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Garage Information</h6>
+                        <p class="mb-1">
+                            <strong>THE CAR BUDDIES</strong><br>
+                            {{ config.GARAGE_ADDRESS }}<br>
+                            Tel: {{ config.GARAGE_PHONE1 }} / {{ config.GARAGE_PHONE2 }}<br>
+                            Email: {{ config.GARAGE_EMAIL }}
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <h6>Customer Information</h6>
+                        <p class="mb-1">
+                            <strong>{{ invoice.owner_name }}</strong><br>
+                            Vehicle: {{ invoice.make }} {{ invoice.model }}<br>
+                            Registration: {{ invoice.registration_number }}<br>
+                            {% if invoice.owner_email %}Email: {{ invoice.owner_email }}{% endif %}<br>
+                            {% if invoice.owner_phone %}Phone: {{ invoice.owner_phone }}{% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                {% set balance = invoice.final_amount - paid_amount %}
+                <div class="alert 
+                    {% if balance == 0 %}alert-success
+                    {% elif balance == invoice.final_amount %}alert-danger
+                    {% else %}alert-warning{% endif %} mb-4">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Invoice Total:</strong> {{ format_currency(invoice.final_amount) }}
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Amount Paid:</strong> {{ format_currency(paid_amount) }}
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Balance Due:</strong> 
+                            <span class="fw-bold {% if balance > 0 %}text-danger{% else %}text-success{% endif %}">
+                                {{ format_currency(balance) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Description</th>
+                                <th width="100">Quantity</th>
+                                <th width="150">Unit Price (R)</th>
+                                <th width="150">Total (R)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.description }}</td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-end">{{ "%.2f"|format(item.unit_price) }}</td>
+                                <td class="text-end">{{ "%.2f"|format(item.quantity * item.unit_price) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-active">
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                                <td class="text-end"><strong>{{ format_currency(invoice.total_amount) }}</strong></td>
+                            </tr>
+                            {% if invoice.discount > 0 %}
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Discount:</strong></td>
+                                <td class="text-end"><strong class="text-success">-{{ format_currency(invoice.discount) }}</strong></td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Tax (15%):</strong></td>
+                                <td class="text-end"><strong>{{ format_currency(invoice.tax_amount) }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Total Amount:</strong></td>
+                                <td class="text-end"><strong class="fs-5">{{ format_currency(invoice.final_amount) }}</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                {% if payments %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-credit-card me-2"></i>
+                            Payment History
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Reference</th>
+                                        <th>Status</th>
+                                        <th>Receipt</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in payments %}
+                                    <tr>
+                                        <td>{{ payment.payment_date[:10] }}</td>
+                                        <td class="text-success fw-bold">{{ format_currency(payment.amount) }}</td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if payment.payment_method == 'cash' %}bg-success
+                                                {% elif payment.payment_method == 'ecocash' %}bg-primary
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ payment.payment_method|title }}
+                                            </span>
+                                        </td>
+                                        <td><small>{{ payment.reference or 'N/A' }}</small></td>
+                                        <td>
+                                            <span class="badge bg-success">Completed</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('payment_receipt', payment_id=payment.id) }}" 
+                                                   class="btn btn-outline-info" title="Download Receipt">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                                {% if invoice.owner_email %}
+                                                <form method="POST" action="{{ url_for('send_receipt_email', payment_id=payment.id) }}" class="d-inline">
+                                                    <button type="submit" class="btn btn-outline-success" title="Email Receipt to Customer">
+                                                        <i class="fas fa-paper-plane"></i>
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-active">
+                                        <td colspan="6" class="text-end">
+                                            <strong>Total Paid: {{ format_currency(paid_amount) }}</strong>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Payment Instructions -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Payment Instructions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Accepted Payment Methods:</h6>
+                                <ul class="mb-0">
+                                    <li><strong>Cash</strong> - Pay at our garage</li>
+                                    <li><strong>EcoCash</strong> - Send to {{ config.GARAGE_PHONE1 }}</li>
+                                    <li><strong>Bank Transfer</strong> - Details available on request</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Contact Information:</h6>
+                                <p class="mb-1">
+                                    <i class="fas fa-phone me-2"></i> {{ config.GARAGE_PHONE1 }} / {{ config.GARAGE_PHONE2 }}<br>
+                                    <i class="fas fa-envelope me-2"></i> {{ config.GARAGE_EMAIL }}<br>
+                                    <i class="fas fa-map-marker-alt me-2"></i> {{ config.GARAGE_ADDRESS }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Print functionality
+    document.querySelectorAll('.print-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            window.print();
+        });
+    });
+
+    // Email receipt confirmation
+    document.querySelectorAll('form[action*="send-receipt"]').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('Send receipt email to customer?')) {
+                e.preventDefault();
+            } else {
+                // Show loading state
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalHtml = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending...';
+                submitBtn.disabled = true;
+                
+                // Reset button after 5 seconds (in case submission fails)
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalHtml;
+                    submitBtn.disabled = false;
+                }, 5000);
+            }
+        });
+    });
+
+    // Auto-format currency display
+    document.querySelectorAll('.text-success.fw-bold').forEach(element => {
+        const text = element.textContent.trim();
+        if (text.startsWith('R')) {
+            const amount = parseFloat(text.replace('R', '').replace(',', ''));
+            if (!isNaN(amount)) {
+                element.textContent = 'R' + amount.toLocaleString('en-ZA', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

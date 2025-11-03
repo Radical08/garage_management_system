@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Create Invoice - THE CAR BUDDIES{% endblock %}
+{% block header %}Create Invoice from Quote{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-receipt me-2"></i>
+                    Create Invoice for Quote: {{ quote.quote_number }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="invoice-form">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Customer & Vehicle Information</h6>
+                            <p class="mb-1">
+                                <strong>{{ quote.owner_name }}</strong><br>
+                                {{ quote.make }} {{ quote.model }}<br>
+                                Registration: {{ quote.registration_number }}<br>
+                                Quote: {{ quote.quote_number }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="discount" class="form-label">Discount Amount (R)</label>
+                                <input type="number" class="form-control" id="discount" name="discount" 
+                                       value="0" step="0.01" min="0" max="{{ quote.total_amount }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="tax_rate" class="form-label">Tax Rate (%)</label>
+                                <input type="number" class="form-control" id="tax_rate" name="tax_rate" 
+                                       value="15" step="0.01" min="0" max="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="mb-3">Services & Items</h6>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Description</th>
+                                    <th width="100">Quantity</th>
+                                    <th width="150">Unit Price (R)</th>
+                                    <th width="150">Total (R)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td>{{ item.description }}</td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end">{{ "%.2f"|format(item.unit_price) }}</td>
+                                    <td class="text-end">{{ "%.2f"|format(item.quantity * item.unit_price) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 offset-md-6">
+                            <div class="card bg-dark">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Subtotal:</span>
+                                        <span id="subtotal">R{{ "%.2f"|format(quote.total_amount) }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Discount:</span>
+                                        <span id="discount-amount">R0.00</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Tax (<span id="tax-rate">15</span>%):</span>
+                                        <span id="tax-amount">R{{ "%.2f"|format(quote.total_amount * 0.15) }}</span>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between fs-5 fw-bold">
+                                        <span>Total Amount:</span>
+                                        <span id="final-amount">R{{ "%.2f"|format(quote.total_amount * 1.15) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('quote_detail', quote_id=quote.id) }}" class="btn btn-secondary me-md-2">Back to Quote</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> Create Invoice
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const subtotal = {{ quote.total_amount }};
+    const discountInput = document.getElementById('discount');
+    const taxInput = document.getElementById('tax_rate');
+    
+    function calculateInvoice() {
+        const discount = parseFloat(discountInput.value) || 0;
+        const taxRate = parseFloat(taxInput.value) || 0;
+        
+        const taxableAmount = subtotal - discount;
+        const taxAmount = taxableAmount * (taxRate / 100);
+        const finalAmount = taxableAmount + taxAmount;
+        
+        document.getElementById('discount-amount').textContent = 'R' + discount.toFixed(2);
+        document.getElementById('tax-rate').textContent = taxRate.toFixed(1);
+        document.getElementById('tax-amount').textContent = 'R' + taxAmount.toFixed(2);
+        document.getElementById('final-amount').textContent = 'R' + finalAmount.toFixed(2);
+    }
+    
+    discountInput.addEventListener('input', calculateInvoice);
+    taxInput.addEventListener('input', calculateInvoice);
+    
+    // Initial calculation
+    calculateInvoice();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Quote {{ quote.quote_number }} - THE CAR BUDDIES</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+        .header { border-bottom: 3px solid #007bff; padding-bottom: 20px; margin-bottom: 30px; }
+        .logo { max-width: 150px; margin-bottom: 10px; }
+        .quote-info { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .table th { background: #343a40; color: white; padding: 12px; text-align: left; }
+        .table td { padding: 12px; border: 1px solid #dee2e6; }
+        .table tfoot { background: #f8f9fa; font-weight: bold; }
+        .text-end { text-align: right; }
+        .text-center { text-align: center; }
+        .total-row { font-size: 1.1em; background: #e9ecef !important; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #dee2e6; font-size: 0.9em; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <table width="100%">
+            <tr>
+                <td>
+                    <h1 style="color: #007bff; margin: 0;">{{ garage_name }}</h1>
+                    <p style="margin: 5px 0;">
+                        {{ garage_address }}<br>
+                        Tel: {{ garage_phone1 }} / {{ garage_phone2 }}<br>
+                        Email: {{ garage_email }}
+                    </p>
+                </td>
+                <td style="text-align: right;">
+                    <h2 style="color: #28a745; margin: 0;">QUOTATION</h2>
+                    <p style="margin: 5px 0;">
+                        <strong>Quote #:</strong> {{ quote.quote_number }}<br>
+                        <strong>Date:</strong> {{ quote.created_at[:10] if quote.created_at else '' }}<br>
+                        <strong>Valid Until:</strong> {{ quote.created_at[:10] if quote.created_at else '' }}
+                    </p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="quote-info">
+        <table width="100%">
+            <tr>
+                <td>
+                    <strong>Customer:</strong> {{ quote.owner_name }}<br>
+                    <strong>Vehicle:</strong> {{ quote.make }} {{ quote.model }}<br>
+                    <strong>Registration:</strong> {{ quote.registration_number }}
+                </td>
+                <td>
+                    <strong>Mileage:</strong> {{ quote.mileage_in }} km<br>
+                    {% if quote.owner_phone %}<strong>Phone:</strong> {{ quote.owner_phone }}<br>{% endif %}
+                    {% if quote.owner_email %}<strong>Email:</strong> {{ quote.owner_email }}{% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th width="80">Qty</th>
+                <th width="120">Unit Price (R)</th>
+                <th width="120">Total (R)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.description }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-end">{{ "%.2f"|format(item.unit_price) }}</td>
+                <td class="text-end">{{ "%.2f"|format(item.quantity * item.unit_price) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                <td class="text-end"><strong>R{{ "%.2f"|format(quote.total_amount) }}</strong></td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="3" class="text-end"><strong>VAT (15%):</strong></td>
+                <td class="text-end"><strong>R{{ "%.2f"|format(quote.total_amount * 0.15) }}</strong></td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="3" class="text-end"><strong>TOTAL AMOUNT:</strong></td>
+                <td class="text-end"><strong style="font-size: 1.2em;">R{{ "%.2f"|format(quote.total_amount * 1.15) }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="footer">
+        <p><strong>Terms & Conditions:</strong></p>
+        <ul style="margin-top: 5px;">
+            <li>This quotation is valid for 30 days from the date issued</li>
+            <li>Prices include 15% Value Added Tax (VAT)</li>
+            <li>Additional charges may apply for unforeseen repairs</li>
+            <li>Payment is due upon completion of work</li>
+            <li>Warranty provided on all parts and labor as per standard terms</li>
+        </ul>
+        <p style="margin-top: 20px; text-align: center;">
+            <strong>Thank you for choosing {{ garage_name }}!</strong><br>
+            We appreciate your business and look forward to serving you.
+        </p>
+    </div>
+</body>
+</html>

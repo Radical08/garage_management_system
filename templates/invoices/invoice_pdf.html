@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Invoice {{ invoice.invoice_number }} - THE CAR BUDDIES</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+        .header { border-bottom: 3px solid #007bff; padding-bottom: 20px; margin-bottom: 30px; }
+        .invoice-info { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .table th { background: #343a40; color: white; padding: 12px; text-align: left; }
+        .table td { padding: 12px; border: 1px solid #dee2e6; }
+        .table tfoot { background: #f8f9fa; font-weight: bold; }
+        .text-end { text-align: right; }
+        .text-center { text-align: center; }
+        .total-row { font-size: 1.1em; background: #e9ecef !important; }
+        .payment-section { margin-top: 30px; padding: 15px; border: 1px solid #dee2e6; border-radius: 5px; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #dee2e6; font-size: 0.9em; color: #666; }
+        .status-paid { color: #28a745; font-weight: bold; }
+        .status-unpaid { color: #dc3545; font-weight: bold; }
+        .status-partial { color: #ffc107; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <table width="100%">
+            <tr>
+                <td>
+                    <h1 style="color: #007bff; margin: 0;">{{ garage_name }}</h1>
+                    <p style="margin: 5px 0;">
+                        {{ garage_address }}<br>
+                        Tel: {{ garage_phone1 }} / {{ garage_phone2 }}<br>
+                        Email: {{ garage_email }}
+                    </p>
+                </td>
+                <td style="text-align: right;">
+                    <h2 style="color: #dc3545; margin: 0;">INVOICE</h2>
+                    <p style="margin: 5px 0;">
+                        <strong>Invoice #:</strong> {{ invoice.invoice_number }}<br>
+                        <strong>Date:</strong> {{ invoice.created_at[:10] if invoice.created_at else '' }}<br>
+                        <strong>Due Date:</strong> {{ invoice.created_at[:10] if invoice.created_at else '' }}
+                    </p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="invoice-info">
+        <table width="100%">
+            <tr>
+                <td>
+                    <strong>Bill To:</strong><br>
+                    {{ invoice.owner_name }}<br>
+                    {% if invoice.owner_phone %}Phone: {{ invoice.owner_phone }}<br>{% endif %}
+                    {% if invoice.owner_email %}Email: {{ invoice.owner_email }}<br>{% endif %}
+                    Vehicle: {{ invoice.make }} {{ invoice.model }}<br>
+                    Registration: {{ invoice.registration_number }}
+                </td>
+                <td style="text-align: right;">
+                    {% set balance = invoice.final_amount - paid_amount %}
+                    <strong>Status:</strong> 
+                    <span class="{% if balance == 0 %}status-paid{% elif balance == invoice.final_amount %}status-unpaid{% else %}status-partial{% endif %}">
+                        {% if balance == 0 %}PAID
+                        {% elif balance == invoice.final_amount %}UNPAID
+                        {% else %}PARTIAL PAYMENT{% endif %}
+                    </span><br>
+                    <strong>Total Due:</strong> R{{ "%.2f"|format(invoice.final_amount) }}<br>
+                    <strong>Amount Paid:</strong> R{{ "%.2f"|format(paid_amount) }}<br>
+                    <strong>Balance Due:</strong> R{{ "%.2f"|format(balance) }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th width="80">Qty</th>
+                <th width="120">Unit Price (R)</th>
+                <th width="120">Total (R)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.description }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-end">{{ "%.2f"|format(item.unit_price) }}</td>
+                <td class="text-end">{{ "%.2f"|format(item.quantity * item.unit_price) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                <td class="text-end"><strong>R{{ "%.2f"|format(invoice.total_amount) }}</strong></td>
+            </tr>
+            {% if invoice.discount > 0 %}
+            <tr class="total-row">
+                <td colspan="3" class="text-end"><strong>Discount:</strong></td>
+                <td class="text-end"><strong class="text-success">-R{{ "%.2f"|format(invoice.discount) }}</strong></td>
+            </tr>
+            {% endif %}
+            <tr class="total-row">
+                <td colspan="3" class="text-end"><strong>VAT (15%):</strong></td>
+                <td class="text-end"><strong>R{{ "%.2f"|format(invoice.tax_amount) }}</strong></td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="3" class="text-end"><strong>TOTAL AMOUNT:</strong></td>
+                <td class="text-end"><strong style="font-size: 1.2em;">R{{ "%.2f"|format(invoice.final_amount) }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    {% if payments %}
+    <div class="payment-section">
+        <h3>Payment History</h3>
+        <table class="table" style="font-size: 0.9em;">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.payment_date[:10] if payment.payment_date else '' }}</td>
+                    <td class="text-end">R{{ "%.2f"|format(payment.amount) }}</td>
+                    <td>{{ payment.payment_method|title }}</td>
+                    <td>{{ payment.reference or 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <p><strong>Payment Instructions:</strong></p>
+        <ul style="margin-top: 5px;">
+            <li>Payment due within 14 days of invoice date</li>
+            <li>Accepted payment methods: Cash, EcoCash</li>
+            <li>Make payments to: {{ garage_name }}</li>
+            <li>Bank transfer details available on request</li>
+            <li>Late payments may be subject to interest charges</li>
+        </ul>
+        <p style="margin-top: 20px; text-align: center;">
+            <strong>Thank you for your business!</strong><br>
+            For any questions regarding this invoice, please contact us.
+        </p>
+    </div>
+</body>
+</html>

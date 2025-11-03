@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - THE CAR BUDDIES{% endblock %}
+{% block header %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-chart-bar me-2"></i>Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Total Vehicles:</strong> 
+                    <span class="float-end">{{ stats.total_vehicles }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Active Customers:</strong> 
+                    <span class="float-end">{{ stats.total_owners }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Quotes This Month:</strong> 
+                    <span class="float-end">{{ stats.quotes_this_month }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Revenue This Month:</strong> 
+                    <span class="float-end">{{ format_currency(stats.revenue_this_month) }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Outstanding Balance:</strong> 
+                    <span class="float-end text-danger">{{ format_currency(stats.outstanding_balance) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-search me-2"></i>Advanced Search</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('search') }}">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <input type="text" class="form-control" name="q" 
+                                   placeholder="Search vehicles, owners, registration numbers, phone numbers...">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-1"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card bg-dark">
+                            <div class="card-body text-center">
+                                <h5><i class="fas fa-car text-warning me-2"></i>Vehicles in Shop</h5>
+                                <h3 class="text-warning">{{ stats.vehicles_in_shop }}</h3>
+                                <small class="text-muted">Currently being serviced</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-dark">
+                            <div class="card-body text-center">
+                                <h5><i class="fas fa-file-invoice text-info me-2"></i>Pending Quotes</h5>
+                                <h3 class="text-info">{{ stats.pending_quotes }}</h3>
+                                <small class="text-muted">Awaiting approval</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-history me-2"></i>Recent Activities</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Vehicle</th>
+                                <th>Owner</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activities %}
+                            <tr>
+                                <td>{{ activity.date[:10] }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if activity.type == 'payment' %}bg-success
+                                        {% elif activity.type == 'quote' %}bg-info
+                                        {% elif activity.type == 'invoice' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ activity.type|title }}
+                                    </span>
+                                </td>
+                                <td>{{ activity.description }}</td>
+                                <td>
+                                    {{ activity.vehicle }}
+                                    <br><small class="text-muted">{{ activity.registration }}</small>
+                                </td>
+                                <td>{{ activity.owner }}</td>
+                                <td>
+                                    {% if activity.amount %}
+                                    <strong>{{ format_currency(activity.amount) }}</strong>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if activity.status == 'completed' %}bg-success
+                                        {% elif activity.status == 'pending' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ activity.status|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="fas fa-history fa-2x mb-2"></i><br>
+                                    No recent activities
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

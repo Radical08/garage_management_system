@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vehicle.make }} {{ vehicle.model }} - THE CAR BUDDIES{% endblock %}
+{% block header %}{{ vehicle.make }} {{ vehicle.model }}{% endblock %}
+
+{% block actions %}
+<div class="btn-group">
+    <a href="{{ url_for('create_quote', vehicle_id=vehicle.id) }}" class="btn btn-success">
+        <i class="fas fa-file-invoice me-1"></i> Create Quote
+    </a>
+    <button type="button" class="btn btn-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
+        <span class="visually-hidden">Toggle Dropdown</span>
+    </button>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Edit Vehicle</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('vehicle_history', vehicle_id=vehicle.id) }}"><i class="fas fa-history me-2"></i>Service History</a></li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-car me-2"></i>Vehicle Details</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Make:</th>
+                        <td>{{ vehicle.make }}</td>
+                    </tr>
+                    <tr>
+                        <th>Model:</th>
+                        <td>{{ vehicle.model }}</td>
+                    </tr>
+                    <tr>
+                        <th>Year:</th>
+                        <td>{{ vehicle.year or 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Color:</th>
+                        <td>{{ vehicle.color or 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Registration:</th>
+                        <td><code>{{ vehicle.registration_number }}</code></td>
+                    </tr>
+                    <tr>
+                        <th>VIN:</th>
+                        <td><code>{{ vehicle.vin or 'N/A' }}</code></td>
+                    </tr>
+                    <tr>
+                        <th>Added:</th>
+                        <td>{{ vehicle.created_at[:10] }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Owner Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{ vehicle.owner_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{ vehicle.owner_phone }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ vehicle.owner_email or 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address:</th>
+                        <td>{{ vehicle.owner_address or 'N/A' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-history me-2"></i>Service History</h5>
+            </div>
+            <div class="card-body">
+                {% if service_history %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Entry Date</th>
+                                <th>Mileage In</th>
+                                <th>Mileage Out</th>
+                                <th>Quote #</th>
+                                <th>Invoice #</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for service in service_history %}
+                            <tr>
+                                <td>{{ service.entry_date }}</td>
+                                <td>{{ service.mileage_in }}</td>
+                                <td>{{ service.mileage_out or 'N/A' }}</td>
+                                <td>
+                                    {% if service.quote_number %}
+                                    <code>{{ service.quote_number }}</code>
+                                    {% else %}
+                                    N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if service.invoice_number %}
+                                    <code>{{ service.invoice_number }}</code>
+                                    {% else %}
+                                    N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if service.invoice_status == 'paid' %}
+                                    <span class="badge bg-success">Paid</span>
+                                    {% elif service.invoice_status == 'partial' %}
+                                    <span class="badge bg-warning">Partial</span>
+                                    {% elif service.invoice_status == 'unpaid' %}
+                                    <span class="badge bg-danger">Unpaid</span>
+                                    {% else %}
+                                    <span class="badge bg-info">In Progress</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        {% if service.quote_number %}
+                                        <a href="{{ url_for('quote_detail', quote_id=service.id) }}" 
+                                           class="btn btn-outline-primary" title="View Quote">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-history fa-2x mb-2"></i><br>
+                    No service history found for this vehicle
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

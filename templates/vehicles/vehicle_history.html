@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Service History - {{ vehicle.make }} {{ vehicle.model }}{% endblock %}
+{% block header %}Service History: {{ vehicle.make }} {{ vehicle.model }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>
+                    Complete Service History for {{ vehicle.registration_number }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if service_history %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Service Date</th>
+                                <th>Mileage In</th>
+                                <th>Mileage Out</th>
+                                <th>Services Performed</th>
+                                <th>Total Cost</th>
+                                <th>Status</th>
+                                <th>Documents</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for service in service_history %}
+                            <tr>
+                                <td>{{ service.entry_date }}</td>
+                                <td>{{ service.mileage_in }}</td>
+                                <td>{{ service.mileage_out or 'N/A' }}</td>
+                                <td>
+                                    {% if service.services_performed %}
+                                        {{ service.services_performed }}
+                                    {% else %}
+                                        <em>No details available</em>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if service.total_cost %}
+                                    <strong>R{{ service.total_cost }}</strong>
+                                    {% else %}
+                                    N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if service.status == 'completed' %}bg-success
+                                        {% elif service.status == 'in_progress' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ service.status|replace('_', ' ')|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        {% if service.quote_id %}
+                                        <a href="{{ url_for('quote_detail', quote_id=service.quote_id) }}" 
+                                           class="btn btn-outline-primary" title="View Quote">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+                                        {% endif %}
+                                        {% if service.invoice_id %}
+                                        <a href="{{ url_for('invoice_detail', invoice_id=service.invoice_id) }}" 
+                                           class="btn btn-outline-success" title="View Invoice">
+                                            <i class="fas fa-receipt"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-history fa-2x mb-2"></i><br>
+                    No service history recorded for this vehicle
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

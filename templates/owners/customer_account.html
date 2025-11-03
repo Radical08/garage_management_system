@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}{{ customer.name }} - Account Details - THE CAR BUDDIES{% endblock %}
+{% block header %}Customer Account: {{ customer.name }}{% endblock %}
+
+{% block actions %}
+<div class="btn-group">
+    <a href="{{ url_for('add_vehicle') }}?customer_id={{ customer.id }}" class="btn btn-primary">
+        <i class="fas fa-car me-1"></i> Add Vehicle
+    </a>
+    <a href="{{ url_for('send_balance_email', customer_id=customer.id) }}" class="btn btn-warning">
+        <i class="fas fa-envelope me-1"></i> Send Balance Email
+    </a>
+    <button class="btn btn-outline-info print-btn">
+        <i class="fas fa-print me-1"></i> Print Statement
+    </button>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <!-- Customer Information -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Customer Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{ customer.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{ customer.phone }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ customer.email or 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address:</th>
+                        <td>{{ customer.address or 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Customer Since:</th>
+                        <td>{{ customer.created_at[:10] }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Account Summary -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-chart-pie me-2"></i>Account Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Total Vehicles:</strong> 
+                    <span class="float-end badge bg-primary">{{ vehicles|length }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Total Invoices:</strong> 
+                    <span class="float-end badge bg-info">{{ total_invoices }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Total Paid:</strong> 
+                    <span class="float-end text-success">R{{ total_paid }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Outstanding Balance:</strong> 
+                    <span class="float-end text-danger fw-bold">R{{ total_balance }}</span>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <a href="{{ url_for('send_balance_email', customer_id=customer.id) }}" 
+                       class="btn btn-warning btn-sm w-100">
+                        <i class="fas fa-envelope me-1"></i> Email Statement
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <!-- Vehicles -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-car me-2"></i>Vehicles ({{ vehicles|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if vehicles %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Make & Model</th>
+                                <th>Registration</th>
+                                <th>Year</th>
+                                <th>Color</th>
+                                <th>Current Status</th>
+                                <th>Balance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vehicle in vehicles %}
+                            <tr>
+                                <td>
+                                    <strong>{{ vehicle.make }} {{ vehicle.model }}</strong>
+                                </td>
+                                <td><code>{{ vehicle.registration_number }}</code></td>
+                                <td>{{ vehicle.year or 'N/A' }}</td>
+                                <td>{{ vehicle.color or 'N/A' }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if vehicle.current_status == 'in_shop' %}bg-warning
+                                        {% else %}bg-success{% endif %}">
+                                        {{ vehicle.current_status or 'Available' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong class="{% if vehicle.balance > 0 %}text-danger{% else %}text-success{% endif %}">
+                                        R{{ vehicle.balance }}
+                                    </strong>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('vehicle_detail', vehicle_id=vehicle.id) }}" 
+                                           class="btn btn-outline-primary" title="View Vehicle">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('create_quote', vehicle_id=vehicle.id) }}" 
+                                           class="btn btn-outline-success" title="Create Quote">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-car fa-2x mb-2"></i><br>
+                    No vehicles registered for this customer
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Invoices -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-receipt me-2"></i>Recent Invoices</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_invoices %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Vehicle</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Paid</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in recent_invoices %}
+                            <tr>
+                                <td><code>{{ invoice.invoice_number }}</code></td>
+                                <td>{{ invoice.make }} {{ invoice.model }}</td>
+                                <td>{{ invoice.created_at[:10] }}</td>
+                                <td>R{{ invoice.final_amount }}</td>
+                                <td>R{{ invoice.paid_amount }}</td>
+                                <td>
+                                    <strong class="{% if invoice.balance > 0 %}text-danger{% else %}text-success{% endif %}">
+                                        R{{ invoice.balance }}
+                                    </strong>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if invoice.status == 'paid' %}bg-success
+                                        {% elif invoice.status == 'partial' %}bg-warning
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ invoice.status|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-receipt fa-2x mb-2"></i><br>
+                    No invoices found for this customer
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

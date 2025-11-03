@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Create Quote - THE CAR BUDDIES{% endblock %}
+{% block header %}Create New Quotation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>Quote Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="quote-form">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="vehicle_id" class="form-label">Select Vehicle *</label>
+                                <select class="form-control" id="vehicle_id" name="vehicle_id" required>
+                                    <option value="">Choose a vehicle...</option>
+                                    {% for vehicle in vehicles %}
+                                    <option value="{{ vehicle.id }}" data-owner="{{ vehicle.owner_name }}">
+                                        {{ vehicle.make }} {{ vehicle.model }} ({{ vehicle.registration_number }}) - {{ vehicle.owner_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="mileage_in" class="form-label">Current Mileage *</label>
+                                <input type="number" class="form-control" id="mileage_in" name="mileage_in" required min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3"><i class="fas fa-tools me-2"></i>Services & Repairs</h5>
+                    
+                    <div id="services-container">
+                        <div class="service-category card mb-3">
+                            <div class="card-header bg-dark">
+                                <h6 class="mb-0">Service Category</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Category *</label>
+                                        <select name="categories[]" class="form-control category-select" required>
+                                            <option value="">Select Category...</option>
+                                            {% for category in categories %}
+                                            <option value="{{ category.id }}">{{ category.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-8 mb-3">
+                                        <label class="form-label">Description *</label>
+                                        <input type="text" name="descriptions[]" class="form-control" placeholder="Describe the service/repair..." required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Parts Required</label>
+                                        <textarea name="parts[]" class="form-control" rows="2" placeholder="List parts needed..."></textarea>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Labor Details</label>
+                                        <textarea name="labor[]" class="form-control" rows="2" placeholder="Describe labor required..."></textarea>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">Quantity</label>
+                                        <input type="number" name="quantities[]" class="form-control" value="1" min="1">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">Unit Price (R)</label>
+                                        <input type="number" name="prices[]" class="form-control price-input" placeholder="0.00" step="0.01" min="0" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Status</label>
+                                        <select name="statuses[]" class="form-control">
+                                            <option value="pending">Pending</option>
+                                            <option value="in_progress">In Progress</option>
+                                            <option value="completed">Completed</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <button type="button" id="add-category" class="btn btn-outline-primary">
+                                <i class="fas fa-plus me-1"></i> Add Another Service Category
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 offset-md-6">
+                            <div class="card bg-dark">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Subtotal:</span>
+                                        <span id="subtotal">R0.00</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Tax (15%):</span>
+                                        <span id="tax-amount">R0.00</span>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between fs-5 fw-bold">
+                                        <span>Total:</span>
+                                        <span id="total-amount">R0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('quotes') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> Create Quote
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let categoryCount = 1;
+    
+    // Add service category
+    document.getElementById('add-category').addEventListener('click', function() {
+        categoryCount++;
+        const newCategory = `
+            <div class="service-category card mb-3">
+                <div class="card-header bg-dark d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Service Category</h6>
+                    <button type="button" class="btn btn-sm btn-danger remove-category">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Category *</label>
+                            <select name="categories[]" class="form-control category-select" required>
+                                <option value="">Select Category...</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Description *</label>
+                            <input type="text" name="descriptions[]" class="form-control" placeholder="Describe the service/repair..." required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Parts Required</label>
+                            <textarea name="parts[]" class="form-control" rows="2" placeholder="List parts needed..."></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Labor Details</label>
+                            <textarea name="labor[]" class="form-control" rows="2" placeholder="Describe labor required..."></textarea>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Quantity</label>
+                            <input type="number" name="quantities[]" class="form-control" value="1" min="1">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Unit Price (R)</label>
+                            <input type="number" name="prices[]" class="form-control price-input" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Status</label>
+                            <select name="statuses[]" class="form-control">
+                                <option value="pending">Pending</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.getElementById('services-container').insertAdjacentHTML('beforeend', newCategory);
+    });
+
+    // Remove category
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-category')) {
+            e.target.closest('.service-category').remove();
+            calculateTotals();
+        }
+    });
+
+    // Calculate totals
+    function calculateTotals() {
+        let subtotal = 0;
+        
+        document.querySelectorAll('.service-category').forEach(category => {
+            const quantity = parseInt(category.querySelector('input[name="quantities[]"]').value) || 1;
+            const price = parseFloat(category.querySelector('input[name="prices[]"]').value) || 0;
+            subtotal += quantity * price;
+        });
+        
+        const tax = subtotal * 0.15; // 15% VAT
+        const total = subtotal + tax;
+        
+        document.getElementById('subtotal').textContent = 'R' + subtotal.toFixed(2);
+        document.getElementById('tax-amount').textContent = 'R' + tax.toFixed(2);
+        document.getElementById('total-amount').textContent = 'R' + total.toFixed(2);
+    }
+
+    // Event listeners for price changes
+    document.addEventListener('input', function(e) {
+        if (e.target.classList.contains('price-input') || 
+            e.target.name === 'quantities[]') {
+            calculateTotals();
+        }
+    });
+
+    // Initial calculation
+    calculateTotals();
+});
+</script>
+{% endblock %}

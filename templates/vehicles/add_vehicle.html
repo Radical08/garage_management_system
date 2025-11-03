@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Add Vehicle - THE CAR BUDDIES{% endblock %}
+{% block header %}New Vehicle Intake{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-car me-2"></i>Add Vehicle to Customer</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="vehicle-form">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3"><i class="fas fa-user me-2"></i>Select Customer</h5>
+                            
+                            <div class="mb-3">
+                                <label for="owner_search" class="form-label">Search Customer *</label>
+                                <input type="text" class="form-control" id="owner_search" 
+                                       placeholder="Type customer name or phone to search...">
+                                <div class="form-text">Start typing to search existing customers</div>
+                            </div>
+                            
+                            <div id="owner_results" class="mb-3" style="display: none;">
+                                <label class="form-label">Select Customer:</label>
+                                <div id="owner_list" class="list-group"></div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="new_customer">
+                                    <label class="form-check-label" for="new_customer">
+                                        Add New Customer
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div id="new_customer_fields" style="display: none;">
+                                <div class="mb-3">
+                                    <label for="owner_name" class="form-label">Customer Name *</label>
+                                    <input type="text" class="form-control" id="owner_name" name="owner_name">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="owner_phone" class="form-label">Phone Number *</label>
+                                    <input type="tel" class="form-control" id="owner_phone" name="owner_phone">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="owner_email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="owner_email" name="owner_email">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="owner_address" class="form-label">Address</label>
+                                    <textarea class="form-control" id="owner_address" name="owner_address" rows="3"></textarea>
+                                </div>
+                            </div>
+                            
+                            <input type="hidden" id="selected_owner_id" name="owner_id">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5 class="mb-3"><i class="fas fa-car me-2"></i>Vehicle Information</h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="make" class="form-label">Make *</label>
+                                    <input type="text" class="form-control" id="make" name="make" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="model" class="form-label">Model *</label>
+                                    <input type="text" class="form-control" id="model" name="model" required>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="year" class="form-label">Year</label>
+                                    <input type="number" class="form-control" id="year" name="year" min="1900" max="2024">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="color" class="form-label">Color</label>
+                                    <input type="text" class="form-control" id="color" name="color">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="registration_number" class="form-label">Registration Number *</label>
+                                <input type="text" class="form-control" id="registration_number" name="registration_number" required>
+                                <div class="form-text" id="reg_check"></div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="vin" class="form-label">VIN (Vehicle Identification Number)</label>
+                                <input type="text" class="form-control" id="vin" name="vin" maxlength="17">
+                                <div class="form-text" id="vin_check"></div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="mileage_in" class="form-label">Current Mileage *</label>
+                                <input type="number" class="form-control" id="mileage_in" name="mileage_in" required min="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('vehicles') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary" id="submit_btn">
+                            <i class="fas fa-save me-1"></i> Save Vehicle
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ownerSearch = document.getElementById('owner_search');
+    const ownerResults = document.getElementById('owner_results');
+    const ownerList = document.getElementById('owner_list');
+    const newCustomerCheck = document.getElementById('new_customer');
+    const newCustomerFields = document.getElementById('new_customer_fields');
+    const selectedOwnerId = document.getElementById('selected_owner_id');
+    const submitBtn = document.getElementById('submit_btn');
+    const regInput = document.getElementById('registration_number');
+    const vinInput = document.getElementById('vin');
+    const regCheck = document.getElementById('reg_check');
+    const vinCheck = document.getElementById('vin_check');
+
+    let searchTimeout;
+
+    // Owner search functionality
+    ownerSearch.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+        
+        if (query.length < 2) {
+            ownerResults.style.display = 'none';
+            return;
+        }
+
+        searchTimeout = setTimeout(() => {
+            fetch(`/api/owners/search?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    ownerList.innerHTML = '';
+                    
+                    if (data.owners && data.owners.length > 0) {
+                        data.owners.forEach(owner => {
+                            const ownerItem = document.createElement('button');
+                            ownerItem.type = 'button';
+                            ownerItem.className = 'list-group-item list-group-item-action';
+                            ownerItem.innerHTML = `
+                                <strong>${owner.name}</strong><br>
+                                <small class="text-muted">Phone: ${owner.phone} | Email: ${owner.email || 'N/A'}</small>
+                            `;
+                            ownerItem.addEventListener('click', function() {
+                                selectedOwnerId.value = owner.id;
+                                ownerSearch.value = owner.name;
+                                ownerResults.style.display = 'none';
+                                newCustomerCheck.checked = false;
+                                newCustomerFields.style.display = 'none';
+                                validateForm();
+                            });
+                            ownerList.appendChild(ownerItem);
+                        });
+                        ownerResults.style.display = 'block';
+                    } else {
+                        ownerResults.style.display = 'none';
+                    }
+                });
+        }, 300);
+    });
+
+    // New customer toggle
+    newCustomerCheck.addEventListener('change', function() {
+        if (this.checked) {
+            newCustomerFields.style.display = 'block';
+            selectedOwnerId.value = '';
+            ownerSearch.value = '';
+            ownerResults.style.display = 'none';
+        } else {
+            newCustomerFields.style.display = 'none';
+        }
+        validateForm();
+    });
+
+    // Check duplicate registration number
+    regInput.addEventListener('blur', function() {
+        const reg = this.value.trim();
+        if (reg) {
+            fetch(`/api/vehicles/check-registration?reg=${encodeURIComponent(reg)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.exists) {
+                        regCheck.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle"></i> This registration number already exists!</span>';
+                        regInput.classList.add('is-invalid');
+                    } else {
+                        regCheck.innerHTML = '<span class="text-success"><i class="fas fa-check-circle"></i> Registration number available</span>';
+                        regInput.classList.remove('is-invalid');
+                    }
+                    validateForm();
+                });
+        }
+    });
+
+    // Check duplicate VIN
+    vinInput.addEventListener('blur', function() {
+        const vin = this.value.trim();
+        if (vin) {
+            fetch(`/api/vehicles/check-vin?vin=${encodeURIComponent(vin)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.exists) {
+                        vinCheck.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle"></i> This VIN already exists!</span>';
+                        vinInput.classList.add('is-invalid');
+                    } else {
+                        vinCheck.innerHTML = '<span class="text-success"><i class="fas fa-check-circle"></i> VIN available</span>';
+                        vinInput.classList.remove('is-invalid');
+                    }
+                    validateForm();
+                });
+        }
+    });
+
+    // Form validation
+    function validateForm() {
+        let isValid = true;
+
+        // Check if customer is selected or new customer info provided
+        if (!selectedOwnerId.value && !newCustomerCheck.checked) {
+            isValid = false;
+        }
+
+        if (newCustomerCheck.checked) {
+            const name = document.getElementById('owner_name').value;
+            const phone = document.getElementById('owner_phone').value;
+            if (!name || !phone) {
+                isValid = false;
+            }
+        }
+
+        // Check required vehicle fields
+        const make = document.getElementById('make').value;
+        const model = document.getElementById('model').value;
+        const reg = document.getElementById('registration_number').value;
+        const mileage = document.getElementById('mileage_in').value;
+
+        if (!make || !model || !reg || !mileage) {
+            isValid = false;
+        }
+
+        // Check for duplicate registration/VIN errors
+        if (regInput.classList.contains('is-invalid') || vinInput.classList.contains('is-invalid')) {
+            isValid = false;
+        }
+
+        submitBtn.disabled = !isValid;
+        return isValid;
+    }
+
+    // Add validation to all required fields
+    const requiredFields = document.querySelectorAll('[required]');
+    requiredFields.forEach(field => {
+        field.addEventListener('input', validateForm);
+    });
+
+    // Initial validation
+    validateForm();
+});
+</script>
+{% endblock %}

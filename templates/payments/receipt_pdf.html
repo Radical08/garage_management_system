@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Receipt - THE CAR BUDDIES</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+        .header { border-bottom: 3px solid #28a745; padding-bottom: 20px; margin-bottom: 30px; }
+        .receipt-info { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .table th { background: #28a745; color: white; padding: 12px; text-align: left; }
+        .table td { padding: 12px; border: 1px solid #dee2e6; }
+        .text-end { text-align: right; }
+        .text-center { text-align: center; }
+        .total-row { font-size: 1.1em; background: #e9ecef !important; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #dee2e6; font-size: 0.9em; color: #666; }
+        .thank-you { text-align: center; margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <table width="100%">
+            <tr>
+                <td>
+                    <h1 style="color: #28a745; margin: 0;">{{ garage_name }}</h1>
+                    <p style="margin: 5px 0;">
+                        {{ garage_address }}<br>
+                        Tel: {{ garage_phone1 }} / {{ garage_phone2 }}<br>
+                        Email: {{ garage_email }}
+                    </p>
+                </td>
+                <td style="text-align: right;">
+                    <h2 style="color: #28a745; margin: 0;">PAYMENT RECEIPT</h2>
+                    <p style="margin: 5px 0;">
+                        <strong>Receipt Date:</strong> {{ payment.payment_date[:10] if payment.payment_date else '' }}<br>
+                        <strong>Receipt #:</strong> RC{{ payment.payment_date[:10].replace('-', '') if payment.payment_date else '' }}{{ payment.id }}<br>
+                        <strong>Invoice #:</strong> {{ invoice.invoice_number }}
+                    </p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="receipt-info">
+        <table width="100%">
+            <tr>
+                <td>
+                    <strong>Received From:</strong><br>
+                    {{ payment.owner_name }}<br>
+                    {% if payment.owner_phone %}Phone: {{ payment.owner_phone }}<br>{% endif %}
+                    {% if payment.owner_email %}Email: {{ payment.owner_email }}<br>{% endif %}
+                    Vehicle: {{ payment.make }} {{ payment.model }}<br>
+                    Registration: {{ payment.registration_number }}
+                </td>
+                <td style="text-align: right;">
+                    <strong>Payment Details:</strong><br>
+                    Amount: <strong style="font-size: 1.2em;">R{{ "%.2f"|format(payment.amount) }}</strong><br>
+                    Method: {{ payment.payment_method|title }}<br>
+                    {% if payment.reference %}Reference: {{ payment.reference }}<br>{% endif %}
+                    Status: <span style="color: #28a745; font-weight: bold;">CONFIRMED</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th width="150">Amount (R)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Payment received for Invoice {{ invoice.invoice_number }}</td>
+                <td class="text-end">{{ "%.2f"|format(payment.amount) }}</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td class="text-end"><strong>TOTAL RECEIVED:</strong></td>
+                <td class="text-end"><strong style="font-size: 1.2em;">R{{ "%.2f"|format(payment.amount) }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="receipt-info">
+        <table width="100%">
+            <tr>
+                <td>
+                    <strong>Invoice Summary:</strong><br>
+                    Invoice Total: R{{ "%.2f"|format(invoice.final_amount) }}<br>
+                    Previously Paid: R{{ "%.2f"|format(paid_amount - payment.amount) }}<br>
+                    This Payment: R{{ "%.2f"|format(payment.amount) }}<br>
+                    New Balance: R{{ "%.2f"|format(invoice.final_amount - paid_amount) }}
+                </td>
+                <td style="text-align: right;">
+                    <strong>Payment Method:</strong> {{ payment.payment_method|title }}<br>
+                    {% if payment.reference %}<strong>Reference:</strong> {{ payment.reference }}<br>{% endif %}
+                    <strong>Processed By:</strong> {{ garage_name }}<br>
+                    <strong>Date:</strong> {{ payment.payment_date if payment.payment_date else '' }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="thank-you">
+        <h3 style="color: #28a745;">Thank You For Your Payment!</h3>
+        <p>Your payment has been successfully processed. We appreciate your business.</p>
+        <p><strong>{{ garage_name }}</strong><br>
+        Where your car's happiness begins!</p>
+    </div>
+
+    <div class="footer">
+        <p style="text-align: center;">
+            <strong>Official Receipt</strong><br>
+            This document serves as an official receipt for payment received.<br>
+            For any questions, please contact: {{ garage_email }} or {{ garage_phone1 }}
+        </p>
+    </div>
+</body>
+</html>
